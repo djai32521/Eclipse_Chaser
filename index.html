@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>개기일식 추격대 — 2026년 8월 일식을 쫓는 3D 촬영 게임</title>
+<meta name="description" content="2026년 8월 12일 개기일식의 그림자 길에서 구름을 피해 달리고, 필터와 노출을 맞춰 다이아몬드 링을 찍는 무료 3D 웹 게임. 접촉 시각과 지속 시간은 NASA 자료로 계산합니다.">
+<link rel="canonical" href="https://djai32521.github.io/Eclipse_Chaser/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="개기일식 추격대 — 2026년 8월 일식을 쫓는 3D 촬영 게임">
+<meta property="og:description" content="구름을 피해 달리고, 필터를 벗기고, 다이아몬드 링에 셔터를 누르세요. 설치 없이 바로 플레이.">
+<meta property="og:url" content="https://djai32521.github.io/Eclipse_Chaser/">
+<meta property="og:image" content="https://djai32521.github.io/Eclipse_Chaser/og.png">
+<meta name="theme-color" content="#0a1022">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='46' fill='%23ffe3b0'/><circle cx='52' cy='52' r='38' fill='%230a1022'/><circle cx='20' cy='24' r='12' fill='%23fff'/></svg>">
+<link rel="stylesheet" href="styles.css">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
+</head>
+<body>
+<header class="top">
+  <button id="homeBtn" class="brand" data-i18n="appName">개기일식 추격대</button>
+  <div class="tools"><span id="demoBadge" class="badge" hidden>DEMO</span><button id="soundBtn" aria-label="sound">🔊</button><button id="langBtn" aria-label="language">EN</button><button id="keyBtn" data-i18n="apiKey">API 키</button></div>
+</header>
+<main id="menu">
+  <section class="hero" id="hero">
+    <div id="slot" class="slot"><div id="pins"></div><span id="gClock" class="gclock"></span></div>
+    <div class="say" id="say"></div>
+  </section>
+  <p class="safe" data-i18n="safe"></p>
+  <div class="sheet">
+    <section><h2 data-i18n="album"></h2><div id="album" class="album"></div></section>
+    <section class="two"><div><h2 data-i18n="ends"></h2><div id="ends"></div></div><div><h2 data-i18n="facts"></h2><p data-i18n="factsD"></p></div></section>
+    <section><h2><span data-i18n="dex"></span> <small id="dexN"></small></h2><div id="dex" class="dex"></div></section>
+  </div>
+</main>
+<div id="stage"><canvas id="cv" aria-label="3D view"></canvas></div>
+<section id="chase" hidden>
+  <div class="hud"><div class="big"><small data-i18n="chaseLeft"></small><b id="cTime"></b></div><div><small data-i18n="clear"></small><b id="cSky"></b></div><div><small data-i18n="dur"></small><b id="cDur"></b></div><div id="cViewBox" hidden><small data-i18n="s_burgos"></small><b id="cView"></b></div><i class="sp"></i><button class="quit" data-i18n="quit"></button></div>
+  <p id="cHow" class="how"></p>
+  <div class="cfoot"><span><span data-i18n="legend"></span><br><small data-i18n="chaseFake"></small></span><button id="parkBtn" class="primary" data-i18n="park"></button></div>
+</section>
+<section id="shoot" hidden>
+  <div class="hud"><div class="big"><small id="hCL"></small><b id="hC"></b></div><div><small data-i18n="score"></small><b id="hScore"></b></div><div><small data-i18n="film"></small><b id="hFilm"></b></div><div class="heat"><small data-i18n="heat"></small><i><u id="hHeat"></u></i></div><i class="sp"></i><button id="pauseBtn" aria-label="pause">❚❚</button></div>
+  <div id="lcd" class="lcd">
+    <div class="lt"><b id="lPh"></b><span id="lClk"></span></div><div class="lr" id="lRate"></div>
+    <div id="lCue" class="cue" hidden></div><div id="lPop" class="pop" hidden></div>
+    <div class="meter"><span id="lStillB"><small data-i18n="still"></small><i><u id="lStill"></u></i></span><div id="lMeter"><small data-i18n="meterD"></small><i><s></s><u id="lNeedle"></u></i><small data-i18n="meterB"></small></div></div>
+    <div id="flash"></div>
+  </div>
+  <div id="scene" class="scene"><p id="sNote"></p></div>
+  <div id="plan" class="plan"></div>
+  <div id="ctl" class="ctl"><button id="filBtn" class="fil"><i></i><b></b><kbd>F</kbd></button><div class="expo"><small data-i18n="expo"></small><div id="expo" role="radiogroup"></div></div><button id="shBtn" class="sh" aria-label="shutter"><i></i><b data-i18n="shutter"></b></button></div>
+  <div id="learn" class="learn" hidden></div>
+</section>
+<div id="sheet" class="over" hidden></div>
+<aside id="ad-slot" hidden></aside>
+<footer><span data-i18n="foot"></span> <a href="https://github.com/djai32521/Eclipse_Chaser" target="_blank" rel="noopener">GitHub</a></footer>
+<dialog id="keyDlg"><form method="dialog">
+  <h3 data-i18n="keyTitle"></h3><p data-i18n="keyHelp"></p>
+  <label>API Key<input id="keyIn" type="password" autocomplete="off"></label>
+  <label><span data-i18n="model"></span><select id="modelSel"><option value="gemini-4-neon" data-i18n="mNeon"></option><option value="gemini-4-carbon" data-i18n="mCarbon"></option><option value="gemini-helium" data-i18n="mHelium"></option><option value="custom" data-i18n="mCustom"></option></select></label>
+  <input id="modelIn" placeholder="gemini-…" hidden>
+  <div class="row"><button value="cancel" data-i18n="cancel"></button><button id="keySave" value="ok" class="primary" data-i18n="save"></button></div>
+</form></dialog>
+<div id="toast" role="status"></div>
+<script src="i18n.js"></script>
+<script type="module" src="app.js"></script>
+</body>
+</html>
